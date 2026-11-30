@@ -193,6 +193,7 @@ function wireControls() {
   $("about-open").addEventListener("click", showAbout);
   $("phone-open").addEventListener("click", showPhoneLink);
   $("me-open").addEventListener("click", () => $("me").showModal());
+  $("maker").addEventListener("click", () => $("me").showModal());
   $("add-stop").addEventListener("click", () => addStop());
   $("avoid-road").addEventListener("click", () => toggleAvoiding());
   $("arrive-by").addEventListener("change", tripChanged);
@@ -283,6 +284,7 @@ export async function findRoute({ fit = true, again = false } = {}) {
   setFinding(true);
   const mode = state.mode;
   showStatus(mode === "transit" ? "Checking the bus schedule…" : mode === "car" ? "Comparing routes for safety, fuel and time…" : "Comparing routes for safety and time…");
+  if (mode === "car") showPlanningSteps();
   try {
     let trip;
     if (mode === "transit") trip = await requestTransitTrip(state.origin, state.destination);
@@ -298,6 +300,30 @@ export async function findRoute({ fit = true, again = false } = {}) {
   } finally {
     if (ticket === state.findTicket) setFinding(false);
   }
+}
+
+// A car trip takes the server several seconds. Under the status line, what it's doing meanwhile,
+// in the order it does it: one step every PLANNING_STEP_MS, staying on the last. The steps show
+// only while the status line does: the trip's results (or an error) replace both, and the timer
+// stops by itself. Screen readers hear the status line once, not each step.
+const PLANNING_STEP_MS = 2000;
+
+function showPlanningSteps() {
+  const steps = [
+    $("use-router").checked ? "Designing routes on the road network…" : "Gathering route options…",
+    "Checking each turn against crash records…",
+    "Looking for closures and work zones…",
+    ...($("live-traffic").checked ? ["Timing each route with live traffic…"] : []),
+    "Scoring safety first, then fuel, then time…",
+  ];
+  const line = element("p", { className: "status-step", ariaHidden: "true" }, steps[0]);
+  $("results").append(line);
+  let shown = 0;
+  const timer = setInterval(() => {
+    if (!line.isConnected || shown === steps.length - 1) return clearInterval(timer);
+    shown += 1;
+    line.textContent = steps[shown];
+  }, PLANNING_STEP_MS);
 }
 
 function setFinding(on) {

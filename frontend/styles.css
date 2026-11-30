@@ -1024,6 +1024,64 @@ summary:focus-visible {
   margin-top: 12px;
 }
 
+/* While a car trip is planned: what the server is doing, under the status line. */
+.status-step {
+  margin: 6px 0 0;
+  padding-left: 45px; /* under the status line's text, past its spinner */
+  color: var(--muted);
+  font-size: 0.85rem;
+  animation: rise 0.25s ease-out;
+}
+
+/* Who built the app, in the map's corner on the booth screen. */
+.maker {
+  position: absolute;
+  z-index: 1000;
+  right: 14px;
+  bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+}
+
+.maker img {
+  display: block;
+  width: 112px;
+  height: 112px;
+  border-radius: var(--radius);
+}
+
+.maker__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.maker__hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.driving .maker,
+.driving3d .maker {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .maker {
+    display: none;
+  }
+}
+
 .winner__badge {
   display: inline-flex;
   align-items: center;
@@ -2153,6 +2211,33 @@ body.avoiding #map .leaflet-interactive {
   width: 140px;
   height: 140px;
   border-radius: var(--radius);
+}
+
+/* Who built the app, at the footer's far end. */
+.board__maker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 0 auto;
+}
+
+.board__maker img {
+  display: block;
+  width: 140px;
+  height: 140px;
+  border-radius: var(--radius);
+}
+
+.board__maker figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 1rem;
+}
+
+.board__maker strong {
+  color: var(--text);
+  font-size: 1.2rem;
 }
 
 @media (max-width: 900px) {

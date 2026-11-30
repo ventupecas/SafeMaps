@@ -189,6 +189,14 @@
         <p id="map-status" class="visually-hidden" role="status"></p>
         <p id="nav-banner" class="nav-banner" role="status" hidden></p>
         <p id="demo-banner" class="demo-banner" role="status" hidden></p>
+        <!-- On the booth screen (demo mode on): who built the app, for people walking past. It opens About me. -->
+        <button id="maker" class="maker" type="button" aria-haspopup="dialog" hidden>
+          <img src="icons/qr-portfolio.png" width="112" height="112" alt="" />
+          <span class="maker__text">
+            <strong>Built by <span translate="no">Ventura Perez</span></strong>
+            <span class="maker__hint">Scan for my portfolio</span>
+          </span>
+        </button>
         <button id="recenter" class="button recenter" type="button" hidden>Re-center</button>
         <button id="undo" class="button undo" type="button" hidden>Undo</button>
         <details id="layers" class="layers">
