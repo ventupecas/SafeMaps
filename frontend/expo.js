@@ -20,8 +20,10 @@ export function setUpDemo() {
   }
   state.demo.on = on;
   $("demo-mode").checked = on;
+  $("maker").hidden = !on; // demo mode is the booth screen's setting, so the booth screen shows who made it
   $("demo-mode").addEventListener("change", (event) => {
     state.demo.on = event.target.checked;
+    $("maker").hidden = !state.demo.on;
     try {
       localStorage.setItem("routes-demo", state.demo.on ? "on" : "off");
     } catch {

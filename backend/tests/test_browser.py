@@ -362,6 +362,32 @@ def test_the_page_in_spanish_and_back_to_english_with_the_trip_kept(browser, sit
     context.close()
 
 
+def test_a_car_trip_says_what_the_server_is_doing_until_its_routes_come(page, site):
+    held = []
+    page.route("**/route", lambda route: held.append(route))  # the answer waits until the test lets it go
+    open_map(page, site + TRIP)
+    step = page.locator(".status-step")
+    step.wait_for()
+    first = step.text_content()
+    assert step.get_attribute("aria-hidden") == "true" and page.locator(".results > .status").text_content() == "Comparing routes for safety, fuel and time…"
+    page.wait_for_function("(first) => document.querySelector('.status-step').textContent !== first", arg=first, timeout=5000)
+    assert held
+    held[0].continue_()
+    wait_for_routes(page)
+    assert step.count() == 0
+
+
+def test_the_booth_screen_shows_who_built_the_app_and_opens_about_me(page, site):
+    open_map(page, site)
+    assert page.locator("#maker").is_hidden()  # not in demo mode: a visitor's own screen
+    open_map(page, site + "?demo=1")
+    page.click("#maker")
+    assert page.locator("#me").is_visible()
+    page.keyboard.press("Escape")
+    page.evaluate("const box = document.getElementById('demo-mode'); box.checked = false; box.dispatchEvent(new Event('change'))")
+    assert page.locator("#maker").is_hidden()
+
+
 def test_the_safer_route_game_asks_for_free_uncounted_routes_and_shows_two(page, site):
     asked = route_request(page, lambda: page.goto(site + "game.html" + TRIP))
     assert asked["live_traffic"] is False and asked["counted"] is False
@@ -409,6 +435,7 @@ def test_the_booths_pages_read_in_spanish(browser, site):
     open_map(page, site)
     assert page.locator(".chip--answers").text_content() == "Respuestas de los visitantes" and page.locator(".chip--stats").text_content() == "Estadísticas"
     assert page.locator(".chip--city").text_content() == "Por dentro de la app (en inglés)"
+    assert page.locator("#maker strong").text_content() == "Hecha por Ventura Perez" and page.locator(".maker__hint").text_content() == "Escanea para ver mi portafolio"
     page.click(".chip--answers")
     page.wait_for_selector("#answers-today .tile")
     assert page.locator("h1").text_content() == "Respuestas de los visitantes" and page.locator("#answers-ever .tile span").nth(0).text_content() == "dijeron que tomarían la ruta recomendada"

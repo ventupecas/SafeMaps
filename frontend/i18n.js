@@ -69,6 +69,8 @@ const PHRASES = [
   ["QR code that opens my portfolio", "Código QR que abre mi portafolio"],
   ["Scan it with your phone to see my portfolio and my other projects.", "Escanéalo con tu celular para ver mi portafolio y mis otros proyectos."],
   ["Portfolio", "Portafolio"],
+  ["Built by", "Hecha por"],
+  ["Scan for my portfolio", "Escanea para ver mi portafolio"],
   ["Trip planner", "Planificador de viaje"],
   ["About this app", "Acerca de esta app"],
   ["Visitors' answers", "Respuestas de los visitantes"],
@@ -240,6 +242,12 @@ const PHRASES = [
 
   // The result
   ["Comparing routes for safety, fuel and time…", "Comparando rutas por seguridad, combustible y tiempo…"],
+  ["Designing routes on the road network…", "Diseñando rutas sobre la red de calles…"],
+  ["Gathering route options…", "Reuniendo opciones de ruta…"],
+  ["Checking each turn against crash records…", "Revisando cada vuelta con los registros de choques…"],
+  ["Looking for closures and work zones…", "Buscando cierres y zonas de obras…"],
+  ["Timing each route with live traffic…", "Calculando el tiempo de cada ruta con el tráfico en vivo…"],
+  ["Scoring safety first, then fuel, then time…", "Calificando primero la seguridad, luego el combustible y luego el tiempo…"],
   [
     "The trip changed since these routes. Find route plans it again.",
     "El viaje cambió desde que se calcularon estas rutas. «Buscar ruta» lo vuelve a planificar.",

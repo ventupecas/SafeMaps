@@ -1,4 +1,42 @@
-# Personalized Routing Engine
+# SafeMaps: a route planner that puts safety first
+
+[![Tests](https://github.com/ventupecas/SafeMaps/actions/workflows/tests.yml/badge.svg)](https://github.com/ventupecas/SafeMaps/actions/workflows/tests.yml)
+
+Most map apps pick the fastest route, even when it turns left across oncoming traffic at a crash-prone junction or drives through a lane closure. SafeMaps picks the **safest route first, then the one that uses the least fuel, then the quickest**, and explains its choice in plain words. It covers the Milwaukee metro area by car, bike, on foot and by bus, in English and Spanish.
+
+I built it on my own for a tech expo: the router, the backend, the web map and the data pipelines.
+
+**[Try the demo](https://ventupecas.github.io/Portfolio-Site/safemaps/)** · **[Read the case study](https://ventupecas.github.io/Portfolio-Site/work/safemaps.html)** · [Portfolio](https://ventupecas.github.io/Portfolio-Site/) · [LinkedIn](https://www.linkedin.com/in/ventura-perez/)
+
+![A trip from Fiserv Forum to Bay View: the recommended route in green with a safety score of 55, against 24 for the standard fastest route](docs/screenshot.png)
+
+## Results
+
+Across 20 test trips in Milwaukee ([RESULTS.md](RESULTS.md)):
+
+- **Average safety score went from 41 to 70** (out of 100) compared with the standard fastest route.
+- **42 risky turns across traffic avoided:** 51 on the standard routes, 9 on ours.
+- **The cost is about 6 minutes per trip.** That's the tradeoff on purpose. On the 3 trips where it found nothing safer, it kept the standard route instead of adding a detour.
+- **Moving the route search from Python to Rust made it 25–40× faster**, with no route scoring lower on safety.
+
+## What I built
+
+- **My own router:** A* search over an OpenStreetMap road graph, with turn costs and turn restrictions, plus alternatives on different roads. The search runs in Rust, called from Python through ctypes, so trips plan in parallel on the computer's cores.
+- **Safety scoring:** turns across traffic at busy or crash-prone junctions (NHTSA crash data), work zones and closures (WZDx, Wisconsin 511, TomTom), school zones at school times, railroad crossings, sun glare and National Weather Service alerts.
+- **Live traffic:** Google's Routes API times both my routes and its own suggestions, behind a response cache and a daily spending cap.
+- **Backend:** Python and FastAPI. **Frontend:** plain JavaScript with Leaflet and MapLibre, a third-person driving view, and a 3D tour of the app's architecture in three.js.
+- **Quality:** 700+ automated tests, including Playwright browser tests, run on every push with GitHub Actions. The app ships as a Docker image.
+- **For the expo:** a demo mode, a "which route is safer?" game, a live stats screen, offline fallbacks for when the venue's Wi-Fi drops, and a phone link through a Cloudflare tunnel.
+
+## What I'd build next
+
+- Check the safety score against real crash outcomes, not only the risks a route passes.
+- "Arrive by" times for bike, walking and bus trips, and avoiding a whole road in one click ([IDEAS.md](IDEAS.md)).
+- More cities. Madison and Green Bay already work with the same code; a city outside Wisconsin needs its own road-closure feeds.
+
+---
+
+## Technical overview
 
 Expo prototype. For a trip in the Milwaukee metro area, the backend designs
 its own routes on OpenStreetMap roads, has Google price them with live traffic
@@ -39,7 +77,7 @@ backend/
     feedback.py       Visitors' "Would you take this route?" answers
     evaluate.py       Runs 20 Milwaukee trips and writes RESULTS.md: what the engine changes
   data/               Downloaded OSM tiles and built graphs (gitignored)
-  tests/              331 tests, no network needed; GitHub runs them on every push (.github/workflows/tests.yml)
+  tests/              700+ tests, no network needed; GitHub runs them on every push (.github/workflows/tests.yml)
 frontend/
   index.html, app.js, styles.css   The web map: place search, routes drawn and explained, driving mode
   core.js, editing.js, results.js, drive.js, layers.js, trips.js, expo.js
